@@ -26,10 +26,10 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
-
-      - name: 安装 SDK 平台
-        run: sdkmanager --install "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
+      - name: 装 SDK 组件
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager --install "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
 
       - name: JVM 单测
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
