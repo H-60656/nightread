@@ -6,3 +6,14 @@ local.properties
 *.iml
 keystore.properties
 *.jks
+
+# 预编译的 .so（约 7.9 MB）：libssl.so / libcrypto.so 与 site-bridge 的
+# openssl-libs/android-arm64/ 同名文件逐字节相同，libnovelcrypto.so 由
+# native/novelcrypto.c 一条 clang 命令重编，都不必让 git 历史背着。
+app/src/main/jniLibs/
+
+# 源码包（内容与源码目录重复）
+夜读Pixiv_*.zip
+
+# 构建 / lint 日志
+*.log
