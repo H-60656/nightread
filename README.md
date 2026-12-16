@@ -7,6 +7,11 @@
 - 适用：Android 8.0+（minSdk 26），仅 **arm64-v8a**
 - 产物：`夜读Pixiv_v1.0.93.apk`（release 签名）
 
+> 本仓库只带源码：`app/src/main/jniLibs/` 的三个预编译 `.so`、`keystore.properties` 与
+> `nightread-release.jks` 都不入库，新 clone 先看「构建 → 入库时没有一起入库的三样东西」把它们补回来，
+> 否则 `assembleRelease` 会直接失败。架构与连接策略见「连接策略」「内置接口」「工程结构」，
+> 已知限制在文末，变更记录在「更新记录」。
+
 ## 功能
 
 | 模块 | 说明 |
@@ -89,7 +94,7 @@ $NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang \
 
 | 路径 | 为什么不入库 | 怎么补回来 |
 | --- | --- | --- |
-| `app/src/main/jniLibs/arm64-v8a/`（3 个 `.so`，7.9 MB） | 都是别的产物的副本：`libssl.so`/`libcrypto.so` 与仓库 `openssl-libs/android-arm64/` 下同名文件逐字节相同，`libnovelcrypto.so` 由 `native/novelcrypto.c` 编出 | 从 `../openssl-libs/android-arm64/` 拷两个，第三个照上面那条 clang 重编 |
+| `app/src/main/jniLibs/arm64-v8a/`（3 个 `.so`，7.9 MB） | 都是别的产物的副本：`libssl.so`/`libcrypto.so` 与 site-bridge 仓库 `openssl-libs/android-arm64/` 下同名文件逐字节相同（那是 OpenSSL 4.x 的构建产物，本仓库 1.0.93 拆出来时没带走），`libnovelcrypto.so` 由 `native/novelcrypto.c` 编出 | 从 site-bridge 的 `openssl-libs/android-arm64/` 拷两个（或自己编 OpenSSL 4.x），第三个照上面那条 clang 重编 |
 | `keystore.properties` + `nightread-release.jks` | 签名私钥与明文口令，入库等于把「谁能发布这个 App 的更新」交给所有人 | 自己生成一份 keystore（`keytool -genkeypair`），按 `keystore.properties` 的四个键填；没有它 `assembleRelease` 直接失败（1.0.88 起不再回落到 debug 签名） |
 | `夜读Pixiv_v1.0.93_src.zip` | 与目录内容重复的源包快照 | 不需要 |
 

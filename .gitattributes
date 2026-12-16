@@ -1,0 +1,13 @@
+# 行尾：wrapper 与脚本钉死，别的文件不动（这个项目的 Kotlin 源码是 Windows 上写的，
+# 不设 * text=auto，避免一次全仓重写行尾）
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制：git 只按「前 8000 字节里有没有 NUL」猜，预编译 .so 猜错就会被当文本改写
+*.jar binary
+*.so binary
+*.jks binary
+*.keystore binary
+*.p12 binary
