@@ -26,10 +26,24 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: 装 SDK 组件
+      - name: 定位 SDK 并装平台
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager --install "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          SDKM=$(find "$SDK_ROOT" -type f -name sdkmanager 2>/dev/null | head -n1)
+          if [ -z "$SDKM" ]; then
+            curl -sSLo "$RUNNER_TEMP/cmdtools.zip" https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q "$RUNNER_TEMP/cmdtools.zip" -d "$RUNNER_TEMP/cmdtools"
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            mv "$RUNNER_TEMP/cmdtools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            SDKM="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          yes | "$SDKM" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+          "$SDKM" --sdk_root="$SDK_ROOT" --install \
+            "platforms;android-36" \
+            "build-tools;35.0.0" \
+            "build-tools;36.0.0"
 
       - name: JVM 单测
         run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
