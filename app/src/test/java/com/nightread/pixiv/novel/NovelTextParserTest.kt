@@ -150,7 +150,7 @@ class NovelTextParserTest {
 
     @Test
     fun extractsNovelPayloadAfterMarker() {
-        val html = """<script>{"novel":{"text":"正文","id":"7"}}</script>"""
+        val html = """<script>var meta={"a":1};var novel:{"text":"正文","id":"7"};</script>"""
         val json = NovelTextParser.extractNovelJson(html)
         assertEquals("正文", json?.getString("text"))
     }
